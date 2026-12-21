@@ -2,7 +2,7 @@ name: build
 
 on:
     push:
-        branches-ignore: 
+        branches-ignore:
             - 'renovate/**'
     pull_request:
 
@@ -15,12 +15,12 @@ jobs:
         runs-on: ubuntu-latest
 
         steps:
-            - uses: actions/checkout@v3
-            - uses: actions/setup-node@v3
+            - uses: actions/checkout@v6
+            - uses: actions/setup-node@v6
               with:
-                  node-version: '16'
-            - run: yarn --frozen-lockfile
-            - run: yarn test
-            - run: yarn lint
-            - run: yarn pretty-quick --check
-            - run: yarn build
+                  node-version: '24'
+            - run: npm install --legacy-peer-deps --ignore-scripts
+            - run: npm test
+            - run: npm run lint
+            - run: npx pretty-quick --check
+            - run: npm run build
