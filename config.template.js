@@ -27,7 +27,7 @@
     } else {
         // GitHub Pages / other static hosting
 
-        BR.conf.host = 'https://brouter.de/brouter';
+        BR.conf.host = 'https://brouter.de'; // NOTE: app appends /brouter itself
         BR.conf.profilesUrl = './profiles/';
     }
 

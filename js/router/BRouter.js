@@ -52,7 +52,13 @@ L.BRouter = L.Class.extend({
         if (this.options.polygons && this._getNogosPolygonsString(this.options.polygons).length > 0)
             params.polygons = this._getNogosPolygonsString(this.options.polygons);
 
-        if (this.options.profile != null) params.profile = this.options.profile;
+        if (this.options.profile != null) {
+            params.profile = this.options.profile;
+            // use uploaded custom id for bundled profiles (export after first route)
+            if (this._customProfileIds && this._customProfileIds[params.profile]) {
+                params.profile = this._customProfileIds[params.profile];
+            }
+        }
 
         if (pois && this._getLonLatsNameString(pois) != null) params.pois = this._getLonLatsNameString(pois);
 
@@ -145,24 +151,81 @@ L.BRouter = L.Class.extend({
     },
 
     getRoute(latLngs, cb) {
-        var url = this.getUrl(latLngs, null, null, null, 'geojson'),
-            xhr = new XMLHttpRequest();
+        var originalProfile = this.options.profile;
+        var finish = L.bind(function (err, data) {
+            this.options.profile = originalProfile;
+            cb(err, data);
+        }, this);
+        var doRequest = L.bind(function (attempt) {
+            var url = this.getUrl(latLngs, null, null, null, 'geojson'),
+                xhr = new XMLHttpRequest();
 
-        if (!url) {
-            return cb(new Error(i18next.t('warning.cannot-get-route')));
+            if (!url) {
+                return finish(new Error(i18next.t('warning.cannot-get-route')));
+            }
+
+            xhr.open('GET', url, true);
+            xhr.onload = L.bind(function () {
+                // brouter.de occasionally kills long requests with a watchdog;
+                // retry once after a short pause before surfacing the error
+                if (
+                    attempt === 0 &&
+                    xhr.status === 400 &&
+                    xhr.responseText &&
+                    xhr.responseText.indexOf('watchdog') !== -1
+                ) {
+                    setTimeout(L.bind(doRequest, this, 1), 2000);
+                    return;
+                }
+                this._handleRouteResponse(xhr, finish);
+            }, this);
+            xhr.onerror = L.bind(
+                function (xhr, cb) {
+                    cb(BR.Util.getError(xhr));
+                },
+                this,
+                xhr,
+                finish
+            );
+            xhr.send();
+        }, this);
+
+        // Profiles bundled with the static site (relative ./profiles/) usually
+        // don't exist on the routing server (e.g. brouter.de). Upload the .brf
+        // text once per session and route with the returned custom profile id.
+        var profile = this.options.profile;
+        var bundled =
+            profile &&
+            BR.conf.profilesUrl &&
+            BR.conf.profilesUrl.indexOf('.') === 0 &&
+            !L.BRouter.isCustomProfile(profile);
+        if (!bundled) {
+            doRequest(0);
+            return;
         }
-
-        xhr.open('GET', url, true);
-        xhr.onload = L.bind(this._handleRouteResponse, this, xhr, cb);
-        xhr.onerror = L.bind(
-            function (xhr, cb) {
-                cb(BR.Util.getError(xhr));
-            },
-            this,
-            xhr,
-            cb
-        );
-        xhr.send();
+        this._customProfileIds = this._customProfileIds || {};
+        var cachedId = this._customProfileIds[profile];
+        if (cachedId) {
+            this.options.profile = cachedId;
+            doRequest(0);
+            return;
+        }
+        var profileUrl = BR.conf.profilesUrl + profile + '.brf';
+        BR.Util.get(profileUrl, L.bind(function (err, profileText) {
+            if (err || !profileText) {
+                doRequest(0);
+                return;
+            }
+            this.uploadProfile(null, profileText, L.bind(function (uploadErr, profileId) {
+                if (uploadErr || !profileId) {
+                    doRequest(0);
+                    return;
+                }
+                this._customProfileIds[profile] = profileId;
+                this.options.profile = profileId;
+                doRequest(0);
+            }, this));
+        }, this));
     },
 
     _handleRouteResponse(xhr, cb) {
