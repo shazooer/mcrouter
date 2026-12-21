@@ -1,0 +1,358 @@
+# *** motorcycle-twisties: motorcycle routing that favors
+# *** winding, paved secondary/tertiary/unclassified roads
+# *** (the "twisties"), avoiding motorways, trunk roads and
+# *** the urban grid. Unpaved ways are excluded unless
+# *** allow_unpaved is set.
+# ***
+# *** Based on the trekking profile structure + the moped
+# *** profile's motor-vehicle access model.
+
+---context:global   # following code refers to global config
+
+# Motorcycle = motor vehicle
+assign validForCars   = true
+assign validForBikes  = false
+
+# Use the following switches to change behaviour
+assign   allow_ferries            = true   # %allow_ferries% | Set false to disallow ferries | boolean
+assign   allow_unpaved            = false  # %allow_unpaved% | Set true to allow gravel/dirt tracks with a penalty | boolean
+assign   add_beeline              = false  # %add_beeline% | Enable beeline on distant start/end points | boolean
+
+# Mild scenic/traffic biases (vessel tags already in segments4 .rd5).
+# traffic: escape suburban arterials; river/forest: bend toward lakes
+# and creek valleys where the curves are.
+assign   consider_traffic         = true   # %consider_traffic% | Activate to consider traffic estimates | boolean
+assign   consider_river           = true   # %consider_river% | Activate to prefer a route along rivers, lakes, etc. | boolean
+assign   consider_forest          = true   # %consider_forest% | Activate to prefer a route in forest or parks | boolean
+
+# Elevation: uphill is free (ridges and passes are the fun part),
+# descending is penalized so routes prefer ridgelines over valleys
+# Elevation: free both ways (Miata Sherman GPX: 1,319 ft of rolling
+# creek-valley/ridge climbing is the fun part; a downhill penalty
+# acts as a flatness preference and steers off rolling FM roads)
+assign   consider_elevation       = true   # %consider_elevation% | Set true to favor a route with few elevation meters | boolean
+assign   downhillcost             = 0      # %downhillcost% | Cost for going downhill | number
+assign   downhillcutoff           = 1.5    # %downhillcutoff% | Gradients below this value in percents are not counted. | number
+assign   uphillcost               = 0      # %uphillcost% | Cost for going uphill | number
+assign   uphillcutoff             = 1.5    # %uphillcutoff% | Gradients below this value in percents are not counted. | number
+
+assign   downhillcost             = if consider_elevation then downhillcost else 0
+assign   uphillcost               = if consider_elevation then uphillcost else 0
+
+# Kinematic model parameters (travel time computation)
+# ~250 kg bike+rider, sport-tourer drag, ~20 kW effective power
+assign totalMass  = 250    # %totalMass% | Mass (in kg) of the bike + rider, for travel time computation | number
+assign maxSpeed   = 100    # %maxSpeed% | Absolute maximum speed (in km/h), for travel time computation | number
+assign S_C_x      = 0.4    # %S_C_x% | Drag coefficient times the reference area (in m^2), for travel time computation | number
+assign C_r        = 0.012  # %C_r% | Rolling resistance coefficient (dimensionless), for travel time computation | number
+assign bikerPower = 20000  # %bikerPower% | Effective power (in W), for travel time computation | number
+
+# Turn instructions settings
+assign turnInstructionMode          = 1     # %turnInstructionMode% | Mode for the generated turn instructions | [0=none, 1=auto-choose, 2=locus-style, 3=osmand-style, 4=comment-style, 5=gpsies-style, 6=orux-style, 7=locus-old-style]
+assign turnInstructionCatchingRange = 40    # %turnInstructionCatchingRange% | Within this distance (in m) several turning instructions are combined into one and the turning angles are better approximated to the general direction | number
+assign turnInstructionRoundabouts   = true  # %turnInstructionRoundabouts% | Set "false" to avoid generating special turning instructions for roundabouts | boolean
+assign considerTurnRestrictions     = true  # %considerTurnRestrictions% | Set true to take turn restrictions into account | boolean
+
+# with engine defaults, long parts of routing to via points may be removed
+assign correctMisplacedViaPoints = false # %correctMisplacedViaPoints% | Set to true to remove detours due to via points (going back and forth on the same route) | boolean
+assign correctMisplacedViaPointsDistance = 400 # %correctMisplacedViaPointsDistance% | Only remove detours shorter than this (one-way) distance (in m) (engine defaults to 0 which removes detours whatever their length) | number
+
+assign processUnusedTags = false # %processUnusedTags% | Set true to output unused tags in data tab | boolean
+
+---context:way   # following code refers to way-tags
+
+# classifier constants
+assign classifier_none  = 1
+assign classifier_ferry = 2
+
+#
+# surface quality
+#
+assign ispaved =
+       or surface=paved|asphalt|concrete|paving_stones|sett
+       smoothness=excellent|good
+
+assign iscobble = surface=cobblestone
+
+assign isunpaved = or surface=fine_gravel|gravel|unpaved|dirt|earth|ground|sand|mud|grass|compacted smoothness=bad|very_bad|horrible|very_horrible|impassable
+
+# NOTE: untagged surface=/smoothness= must NOT count as unpaved here:
+# most Texas FM roads have no surface tag at all (38% of the Sherman
+# GPX), and the previous "not smoothness=good|intermediate" form
+# excluded them wholesale (HTTP 400 target-island on every route).
+
+#
+# lane / divided-road signals (already populated in segments4 .rd5)
+#
+assign isnarrowlane = lanes=1
+
+assign iswidelane = lanes=3|4|5|6|7|8
+
+assign isdividedway = and oneway=yes|true|1 not junction=roundabout
+
+assign iswideordivided = or iswidelane isdividedway
+
+#
+# this is the cost (in Meter) for a 90-degree turn;
+# roundabouts cost nothing (they are smooth).
+# Raised 90 -> 180: turncost is charged per node as
+# turncost*(1-cos(angle)), so smooth multi-node FM sweepers
+# (FM 697-style) pay ~nothing while a single choppy 90-deg
+# county-grid corner pays in full. The Sherman GPX had 37%
+# fewer such corners per mile than the Tawakoni grid route.
+#
+assign turncost = if junction=roundabout then 0
+                  else 320
+
+#
+# for any change in initialclassifier, initialcost is added once
+#
+assign initialclassifier =
+       if route=ferry then classifier_ferry
+       else classifier_none
+
+assign initialcost =
+       if ( equal initialclassifier classifier_ferry ) then 10000
+       else 0
+
+#
+# motor-vehicle access model (from the moped profile)
+#
+assign isresidentialorliving = or highway=residential|living_street living_street=yes
+
+assign motorverhicleaccess
+              switch motor_vehicle=
+                     switch vehicle=
+                            switch access=
+                                   switch or highway=trunk highway=trunk_link          1
+                                   switch or highway=primary highway=primary_link      1
+                                   switch or highway=secondary highway=secondary_link  1
+                                   switch or highway=tertiary highway=tertiary_link    1
+                                   switch    highway=unclassified                      1
+                                   switch    route=ferry                               1
+                                   switch    isresidentialorliving                     1
+                                   switch    highway=service                           1
+                                   0
+                                   or access=yes or access=designated access=destination
+                            or vehicle=yes or vehicle=designated vehicle=destination
+                     or motor_vehicle=yes or motor_vehicle=designated motor_vehicle=destination
+
+assign caraccess
+       switch motorcar=
+              motorverhicleaccess
+              or motorcar=yes or motorcar=designated motorcar=destination
+
+assign motorcycleaccess
+       switch motorcycle=
+              motorverhicleaccess
+              or motorcycle=yes or motorcycle=designated motorcycle=destination
+
+assign motoraccess = or caraccess motorcycleaccess
+
+#
+# no access or motorroad => forbidden
+#
+assign accesspenalty =
+       if motoraccess then
+           if motorroad=yes then 10000 else 0
+       else 10000
+
+#
+# one-ways: a motorcycle must never ride against the legal
+# direction, so wrong-way is forbidden outright
+#
+assign badoneway =
+       if reversedirection=yes then
+           if oneway:bicycle=yes then true
+           else if oneway= then junction=roundabout
+           else oneway=yes|true|1
+       else oneway=-1
+
+assign onewaypenalty = if badoneway then 10000 else 0.0
+
+# scenic/traffic estimates (populated in segments4 .rd5; switch
+# pattern copied from trekking/paved-twisties)
+assign traffic_penalty
+   switch consider_traffic
+      switch estimated_traffic_class=       0
+      switch estimated_traffic_class=1|2    0.15
+      switch estimated_traffic_class=3      0.3
+      switch estimated_traffic_class=4      0.45
+      switch estimated_traffic_class=5      0.6
+      switch estimated_traffic_class=6|7    0.8 99 0
+
+assign no_river_penalty
+   switch consider_river
+     switch estimated_river_class=  2
+     switch estimated_river_class=1  1.3
+     switch estimated_river_class=2  1
+     switch estimated_river_class=3  0.7
+     switch estimated_river_class=4  0.4
+     switch estimated_river_class=5  0.1
+     switch estimated_river_class=6  0 99 0
+
+assign no_forest_penalty
+   switch consider_forest
+     switch estimated_forest_class=  1
+     switch estimated_forest_class=1  0.5
+     switch estimated_forest_class=2  0.4
+     switch estimated_forest_class=3  0.25
+     switch estimated_forest_class=4  0.15
+     switch estimated_forest_class=5  0.1
+     switch estimated_forest_class=6  0 99 0
+
+#
+# calculate the cost-factor, which is the factor
+# by which the distance of a way-segment is multiplied
+# to calculate the cost of that segment. The costfactor
+# must be >=1 and it's supposed to be close to 1 for
+# the type of way the routing profile is searching for
+#
+assign costfactor
+
+  #
+  # exclude ways without a highway tag (rails, waterways, paths w/o tags)
+  #
+  if ( and highway= not route=ferry ) then 10000
+
+  #
+  # exclude motorways and proposed, abandoned, under construction roads
+  #
+  else if ( highway=motorway|motorway_link          ) then 10000
+  else if ( highway=proposed|abandoned|construction ) then 10000
+
+  #
+  # everything a motorcycle cannot legally/physically use
+  #
+  else if ( highway=pedestrian|footway|path|cycleway|bridleway|steps ) then 10000
+  else if ( highway=elevator ) then 10000
+
+  #
+  # ferries and unpaved ways are hard-excluded unless explicitly allowed
+  #
+  else if ( and route=ferry not allow_ferries ) then 10000
+  else if ( and isunpaved not allow_unpaved ) then 10000
+
+  #
+  # apply access and oneway penalties. The min 9999 cap keeps
+  # penalized ways routable as a last resort (cf. trekking.brf)
+  #
+  else min 9999
+  add max onewaypenalty accesspenalty
+  add traffic_penalty
+  add no_river_penalty
+  add no_forest_penalty
+
+  #
+  # ferries and unpaved are special (handled before the road tiers;
+  # the disallowed cases never get here, see hard exclusions above)
+  #
+  if ( route=ferry ) then 5.67
+  else if ( isunpaved ) then 6.0
+
+  #
+  # cobblestone is paved but rough - keep it as a last resort
+  #
+  else if ( iscobble ) then 12
+
+  #
+  # the twisty sweet spot: TxDOT FM roads = secondary/tertiary
+  # (82.3% of the Sherman GPX ride; unclassified is only 0.3% and
+  # in Texas OSM usually means a narrow county road, often with
+  # no surface tag at all, so untagged unclassified is suspect).
+  # Wide (lanes>=3) or divided (oneway) secondary/tertiary ways
+  # are usually suburban stroads -> +0.7; single-lane -> +0.3.
+  #
+  else if ( highway=trunk|trunk_link                  ) then 12
+  else if ( highway=primary|primary_link              ) then 10
+  else if ( highway=secondary|secondary_link          ) then ( if iswideordivided then 1.7 else if isnarrowlane then 1.3 else 1.05 )
+  else if ( highway=tertiary|tertiary_link            ) then ( if iswideordivided then 1.65 else if isnarrowlane then 1.25 else 1.0 )
+  else if ( highway=unclassified                      ) then ( if ispaved then 1.55 else if surface= then 2.8 else 2.0 )
+  else if ( isresidentialorliving                     ) then 3.2
+  else if ( highway=service                           ) then 5.0
+  else if ( highway=track|road ) then ( if ( and tracktype=grade1 not isunpaved ) then 4.0 else 10000 )
+
+  #
+  # default for any other highway type not handled above
+  #
+  else 3.0
+
+# way priorities used for voice hint generation
+
+assign priorityclassifier =
+
+  if      ( highway=motorway                          ) then  30
+  else if ( highway=motorway_link                     ) then  29
+  else if ( highway=trunk                             ) then  28
+  else if ( highway=trunk_link                        ) then  27
+  else if ( highway=primary                           ) then  26
+  else if ( highway=primary_link                      ) then  25
+  else if ( highway=secondary                         ) then  24
+  else if ( highway=secondary_link                    ) then  23
+  else if ( highway=tertiary                          ) then  22
+  else if ( highway=tertiary_link                     ) then  21
+  else if ( highway=unclassified                      ) then  20
+  else if ( isresidentialorliving                     ) then  6
+  else if ( highway=service                           ) then  6
+  else if ( highway=track                             ) then if tracktype=grade1 then 4 else 2
+  else if ( highway=road                              ) then  2
+  else 0
+
+# some more classifying bits used for voice hint generation...
+
+assign isbadoneway = not equal onewaypenalty 0
+assign isgoodoneway = if reversedirection=yes then oneway=-1
+                      else if oneway= then junction=roundabout else oneway=yes|true|1
+assign isroundabout = junction=roundabout
+assign islinktype = highway=motorway_link|trunk_link|primary_link|secondary_link|tertiary_link
+assign isgoodforcars = if greater priorityclassifier 6 then true
+                  else if ( or isresidentialorliving highway=service ) then true
+                  else if ( and highway=track tracktype=grade1 ) then true
+                  else false
+
+# ... encoded into a bitmask
+
+assign classifiermask add          isbadoneway
+                      add multiply isgoodoneway   2
+                      add multiply isroundabout   4
+                      add multiply islinktype     8
+                          multiply isgoodforcars 16
+
+# include `smoothness=` tags in the response's WayTags for track analysis
+assign dummyUsage = smoothness=
+
+---context:node  # following code refers to node tags
+
+#
+# calculate logical motor-vehicle access to nodes
+# (from the moped profile)
+#
+assign motorvehicleaccess
+              switch motor_vehicle=
+                     switch vehicle=
+                            switch access=
+                                   switch barrier=gate 0
+                                   switch barrier=bollard 0
+                                   switch barrier=lift_gate 0
+                                   switch barrier=cycle_barrier 0
+                                   1
+                                   or access=yes or access=designated access=destination
+                            or vehicle=yes or vehicle=designated vehicle=destination
+                     or motor_vehicle=yes or motor_vehicle=designated motor_vehicle=destination
+
+assign caraccess
+       switch motorcar=
+              motorvehicleaccess
+              or motorcar=yes or motorcar=designated motorcar=destination
+
+assign motorcycleaccess
+       switch motorcycle=
+              motorvehicleaccess
+              or motorcycle=yes or motorcycle=designated motorcycle=destination
+
+assign initialcost =
+       if highway=traffic_signals then ( if ( or caraccess motorcycleaccess ) then 250 else 1000000 )
+       else if highway=stop then ( if ( or caraccess motorcycleaccess ) then 120 else 1000000 )
+       else if ( or railway=level_crossing estimated_crossing_class=5|6 ) then ( if ( or caraccess motorcycleaccess ) then 100 else 1000000 )
+       else if ( or caraccess motorcycleaccess ) then 0
+       else 1000000

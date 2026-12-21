@@ -1,0 +1,41 @@
+BR.confLayers = {};
+
+BR.confLayers.defaultBaseLayers = [
+    'standard',
+    'OpenTopoMap',
+    'Esri.WorldImagery'
+];
+
+// worldwide monolingual layers to add as default when browser language matches
+BR.confLayers.languageDefaultLayers = [
+    'osm-mapnik-german_style',
+    'cyclosm',
+    '1021' // sputnik.ru
+];
+
+BR.confLayers.defaultOverlays =  [
+    'terrarium-hillshading',
+    // motorcycle / scenic-ride POIs
+    'fuel',
+    'viewpoint',
+    'camp_site',
+    'restaurant'
+];
+
+BR.confLayers.legacyNameToIdMap = {
+    'OpenStreetMap': 'standard',
+    'OpenStreetMap.de': 'osm-mapnik-german_style',
+    'OpenTopoMap': 'OpenTopoMap',
+    'Esri World Imagery': 'Esri.WorldImagery',
+    'Cycling (Waymarked Trails)': 'Waymarked_Trails-Cycling',
+    'Hiking (Waymarked Trails)': 'Waymarked_Trails-Hiking',
+    'HikeBike.HillShading': 'terrarium-hillshading',
+    'mapillary-coverage-raster': 'mapillary-coverage'
+};
+
+BR.confLayers.leafletProvidersIncludeList = [
+    'MtbMap',
+    'OpenStreetMap.CH',
+    'HikeBike.HillShading',
+    'Esri.WorldImagery'
+];

@@ -1,0 +1,62 @@
+﻿name: Deploy MCRouter-web to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prepare runtime config
+        run: |
+          cp config.template.js config.js
+          cp keys.template.js keys.js
+
+      - name: Production build
+        run: npm run build
+
+      - name: Stage site
+        run: |
+          rm -rf site
+          mkdir -p site
+          rsync -a --exclude='node_modules' --exclude='.git' --exclude='.github' ./ site/
+          mkdir -p site/profiles
+          cp -r profiles/* site/profiles/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
+        id: deployment

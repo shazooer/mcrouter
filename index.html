@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+        <meta name="theme-color" content="#1a1a1a" />
+        <link rel="manifest" href="./manifest.json" />
+
+        <title data-i18n="title">MCRouter-web</title>
+
+        <!-- inject:css -->
+        <link rel="stylesheet" href="dist/brouter-web.css" />
+        <!-- endinject -->
+    </head>
+
+    <body class="flexcolumn">
+        <nav class="navbar navbar-expand-md navbar-dark bg-dark">
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-toggle="collapse"
+                data-target="#collapsingNavbar"
+                aria-controls="collapsingNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="fa fa-bars"></span>
+            </button>
+            <a class="navbar-brand order-md-last" href="#" data-toggle="modal" data-target="#about"
+                >MCRouter-web <sup class="version">0.18.1</sup></a
+            >
+            <div class="collapse navbar-collapse" id="collapsingNavbar">
+                <div class="navbar-nav">
+                    <form class="form-inline" id="profile-alternative-form">
+                        <div class="form-group">
+                            <select class="selectpicker show-tick" data-width="250px" id="profile-alternative" multiple>
+                                <optgroup label="Profile" data-max-options="1" data-icon="fa-motorcycle" id="profile">
+                                    <option data-i18n="navbar.profile.custom">Custom</option>
+                                </optgroup>
+                                <optgroup
+                                    label="Alternative"
+                                    data-max-options="1"
+                                    data-icon="fa-random"
+                                    id="alternative"
+                                >
+                                    <option data-i18n="navbar.alternative.original" value="0" selected>Original</option>
+                                    <option data-i18n="navbar.alternative.first" value="1">1st alternative</option>
+                                    <option data-i18n="navbar.alternative.second" value="2">2nd alternative</option>
+                                    <option data-i18n="navbar.alternative.third" value="3">3rd alternative</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </form>
+                    <div class="nav-item">
+                        <a
+                            class="nav-link"
+                            data-toggle="modal"
+                            data-target="#export"
+                            id="exportButton"
+                            href="#"
+                            role="button"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            data-i18n="[title]keyboard.generic-shortcut"
+                            data-i18n-options='{ "action": "$t(navbar.export-tooltip)", "key": "X" }'
+                            title="Export route"
+                        >
+                            <span class="fa fa-lg fa-download" aria-hidden="true"> </span>
+                            <span data-i18n="navbar.export">Export</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a
+                            class="nav-link"
+                            data-toggle="modal"
+                            data-target="#share-dialog"
+                            id="shareButton"
+                            href="#"
+                            role="button"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            data-i18n="[title]keyboard.generic-shortcut"
+                            data-i18n-options='{ "action": "$t(navbar.share-tooltip)", "key": "A" }'
+                            title="Share Route"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                fill="currentColor"
+                                viewBox="0 0 16 16"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.499 2.499 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5z"
+                                />
+                            </svg>
+                            <span data-i18n="navbar.share">Share</span>
+                        </a>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a
+                            class="nav-link dropdown-toggle"
+                            data-toggle="dropdown"
+                            href="#"
+                            role="button"
+                            id="navbarLoadDropdown"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            data-i18n="[title]navbar.load.tooltip"
+                            data-i18n-options='{
+                                "tracksAction": "$t(navbar.load.tracks)",
+                                "tracksKey": "O",
+                                "trackAsRouteAction": "$t(trackasroute.title)",
+                                "trackAsRouteKey": "$t(keyboard.shift)+O",
+                                "nogosAction": "$t(navbar.load.nogos)",
+                                "nogosKey": "$t(keyboard.shift)+N"
+                            }'
+                            title="Load route"
+                        >
+                            <span class="fa fa-lg fa-upload" aria-hidden="true"> </span>
+                            <span data-i18n="navbar.load.title">Load</span>
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="navbarLoadDropdown">
+                            <div id="navbarLoadTracksContainer">
+                                <a class="dropdown-item" data-i18n="navbar.load.tracks" href="#" id="navbarLoadTracks"
+                                    >Tracks</a
+                                >
+                            </div>
+                            <div id="navbarLoadEditTracksContainer">
+                                <a
+                                    class="dropdown-item"
+                                    data-i18n="trackasroute.title"
+                                    data-toggle="modal"
+                                    data-target="#loadedittrack"
+                                    href="#"
+                                    id="navbarLoadEditTracks"
+                                    >Track as Route</a
+                                >
+                            </div>
+                            <a
+                                class="dropdown-item"
+                                data-i18n="navbar.load.nogos"
+                                data-toggle="modal"
+                                data-target="#loadNogos"
+                                href="#"
+                                >No-go areas</a
+                            >
+                        </div>
+                    </div>
+                    <div class="nav-item">
+                        <a class="nav-link" href="ntx-routes.html" target="_blank" rel="noopener"
+                            ><span class="fa fa-lg fa-road" aria-hidden="true"></span
+                            ><span>North Texas routes</span></a
+                        >
+                    </div>
+                    <div
+                        class="nav-item"
+                        data-i18n="[title]keyboard.generic-shortcut"
+                        data-i18n-options='{ "action": "$t(about.tooltip)", "key": "H" }'
+                        title="Show more information about BRouter-Web"
+                    >
+                        <a class="nav-link" href="#" data-toggle="modal" data-target="#about"
+                            ><span class="fa fa-lg fa-info-circle" aria-hidden="true"></span
+                            ><span data-i18n="navbar.about">About</span></a
+                        >
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Credits modal window -->
+        <div
+            class="modal fade"
+            id="credits"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="Credits window"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-fullscreen-md-down" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" data-i18n="credits.title">Credits</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <dl>
+                            <dt data-i18n="credits.brouter">BRouter</dt>
+                            <dd data-i18n="[html]credits.brouter-license">
+                                <a target="_blank" href="https://brouter.de/brouter">BRouter</a>
+                                &copy; Arndt Brenschede
+                            </dd>
+                            <dt data-i18n="credits.map-data">Map data</dt>
+                            <dd data-i18n="[html]credits.openstreetmap">
+                                &copy;
+                                <a target="_blank" href="https://www.openstreetmap.org/copyright"
+                                    >OpenStreetMap contributors</a
+                                >
+                                under
+                                <a target="_blank" href="https://opendatacommons.org/licenses/odbl/">ODbL</a>
+                            </dd>
+                            <dd data-i18n="[html]credits.nominatim">
+                                Search by
+                                <a href="https://wiki.openstreetmap.org/wiki/Nominatim" target="_blank">Nominatim</a>
+                            </dd>
+                            <dd data-i18n="[html]credits.boundaries">
+                                Administrative Boundaries:
+                                <a href="https://osm-boundaries.com" target="_blank">OSM-Boundaries</a>,
+                                <a href="https://overpass-api.de/" class="overpass-url" target="_blank">Overpass API</a>
+                            </dd>
+                            <dd data-i18n="[html]credits.pois">
+                                Locations (POIs):
+                                <a href="https://overpass-api.de/" class="overpass-url" target="_blank">Overpass API</a>
+                            </dd>
+                            <dt data-i18n="credits.elevation-data">Elevation data</dt>
+                            <dd>
+                                <a href="http://srtm.csi.cgiar.org" target="_blank">CGIAR-CSI SRTM</a>
+                            </dd>
+                        </dl>
+                        <h5 data-i18n="credits.map-tiles">Map tiles</h5>
+                        <dl id="credits-maps"></dl>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-i18n="modal.close" data-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layers modal window -->
+        <div
+            class="modal fade"
+            id="custom_layers"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="Layers window"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-lg modal-fullscreen-md-down" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" data-i18n="layers.customize">Customize layers</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="layer_name" data-i18n="layers.custom-layer-name-label">Custom layer name</label>
+                            <input class="form-control" type="text" id="layer_name" spellcheck="true" wrap="off" />
+                            <p class="help-block" data-i18n="layers.custom-layer-name-helptext">ex: OpenStreetMap</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="layer_name" data-i18n="layers.custom-layer-url-label"
+                                >Custom layer URL/Query</label
+                            >
+                            <input class="form-control" type="text" id="layer_url" spellcheck="false" wrap="off" />
+                            <p class="help-block">
+                                <span data-i18n="layers.custom-layer-url-helptext-normal"
+                                    >URL for normal layers, ex: https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png</span
+                                ><br />
+                                <span data-i18n="layers.custom-layer-url-helptext-overpass"
+                                    >Overpass Query, ex: nwr[shop]['diet:vegan']['diet:vegan'!=no];</span
+                                >
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="custom_layers_add_base"
+                            class="btn btn-success"
+                            data-i18n="layers.add-base"
+                        >
+                            Add base layer
+                        </button>
+                        <button
+                            type="button"
+                            id="custom_layers_add_overlay"
+                            class="btn btn-success"
+                            data-i18n="layers.add-overlay"
+                        >
+                            Add overlay
+                        </button>
+                        <button
+                            type="button"
+                            id="custom_layers_add_overpass"
+                            class="btn btn-success"
+                            data-i18n="layers.add-overpass"
+                        >
+                            Add overpass query
+                        </button>
+                        <button
+                            type="button"
+                            id="custom_layers_remove"
+                            class="btn btn-danger"
+                            data-i18n="layers.remove-selection"
+                        >
+                            Remove selection
+                        </button>
+                        <table id="custom_layers_table"></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About modal window -->
+        <div
+            class="modal fade"
+            id="about"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="About window"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-fullscreen-md-down" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" data-i18n="about.title">About</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p data-i18n="[html]about.description">
+                            MCRouter-web is a motorcycle-focused web router for North Texas twisty roads, built on the
+                            <a href="https://brouter.de/" target="_blank">BRouter</a> routing engine and the
+                            BRouter-Web client.
+                        </p>
+                        <p><i data-i18n="about.contact">Contact:</i></p>
+
+                        <div id="about-contact-language" data-i18n="about.contact-language">
+                            Preferred language is English, as we have both international contributors and users.
+                        </div>
+
+                        <ul>
+                            <li>
+                                <a href="https://groups.google.com/group/osm-android-bikerouting" target="_blank"
+                                    ><span data-i18n="about.support">General discussions/questions, support</span></a
+                                >
+                            </li>
+                            <li>
+                                <a href="https://app.element.io/#/room/#_oftc_#brouter:matrix.org" target="_blank"
+                                    ><span data-i18n="about.chat">Chat with users and developers</span></a
+                                >
+                            </li>
+                            <li>
+                                <span data-i18n="about.bug-reports">Bug reports and feature requests:</span>
+                                <ul>
+                                    <li>
+                                        <a href="https://github.com/abrensch/brouter/issues" target="_blank">
+                                            <span data-i18n="about.bug-reports-back"
+                                                >server/backend, routing engine, Android app, profiles, brouter.de
+                                                site</span
+                                            >
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="https://github.com/nrenner/brouter-web/issues" target="_blank">
+                                            <span data-i18n="about.bug-reports-front">web client/frontend.</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                        <p>
+                            <i data-i18n="about.data">Data:</i>
+                        </p>
+
+                        <p data-i18n="[html]about.data-description">
+                            This is based on
+                            <a href="https://www.openstreetmap.org" target="_blank">OpenStreetMap</a>. It is usually
+                            updated daily, see dates of
+                            <a href="https://brouter.de/brouter/segments4/" target="_blank">data files</a>.
+                        </p>
+                        <p id="aboutLinks" data-i18n="[html]about.details">
+                            <i><a href="{{privacyPolicyUrl}}" target="_blank">Privacy Policy</a></i
+                            >,
+                            <i
+                                ><a href="https://github.com/nrenner/brouter-web#credits-and-licenses" target="_blank"
+                                    >Credits</a
+                                ></i
+                            >,
+                            <i
+                                ><a
+                                    href="https://github.com/nrenner/brouter-web/blob/master/CHANGELOG.md"
+                                    target="_blank"
+                                    >Changelog</a
+                                ></i
+                            >
+                            and
+                            <i><a href="https://github.com/nrenner/brouter-web#readme" target="_blank">more info</a></i>
+                            on the client.
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-i18n="keyboard-shortcuts.title"
+                            data-toggle="modal"
+                            data-target="#help"
+                        >
+                            Help/Keyboard shortcuts
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-i18n="whatsnew.title"
+                            data-toggle="modal"
+                            data-target="#whatsnew"
+                        >
+                            What's new?
+                        </button>
+                        <button type="button" class="btn btn-primary" data-i18n="modal.close" data-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help modal window -->
+        <div class="modal fade" id="help" tabindex="-1" role="dialog" aria-labelledby="Help window" aria-hidden="true">
+            <div class="modal-dialog modal-fullscreen-md-down" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" data-i18n="help.title">Help</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <h5 data-i18n="help.keyboard-shortcuts">Keyboard Shortcuts</h5>
+                        <ul class="keyboard-shortcuts">
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-draw">
+                                    Enter draw mode
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>d</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-exit-draw">
+                                    Exit draw mode or close dialog
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>Esc</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-undo">
+                                    Remove last point from route (“undo”)
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>z</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-mute-route">
+                                    Hide route temporarily (as long as key is down, “mute”)
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>m</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-add-poi">
+                                    Add “Point of Interest” (<kbd>Esc</kbd> exits this mode)
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>p</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-zoom-map">Zoom map</div>
+                                <div class="keyboard-shortcuts-key"><kbd>+</kbd> <kbd>-</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-move-map">Move map</div>
+                                <div class="keyboard-shortcuts-key">
+                                    <kbd>←</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>↑</kbd>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-locate">
+                                    Center current position (geolocation)
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>l</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-search">
+                                    Search for locations
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>f</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-reverse">
+                                    Reverse route
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>r</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-nogo">
+                                    Draw no-go area (<kbd>Esc</kbd> exits this mode)
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>n</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-nogo-load">
+                                    Load no-go area
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>Shift</kbd> <kbd>n</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-delete-route">
+                                    Delete route
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>Backspace</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-color-coding">
+                                    Cycle through color-coding modes
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>c</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-strava-layer">
+                                    Toggle Strava layer
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>s</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-elevation-profile">
+                                    Toggle elevation profile
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>e</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-profile-select">
+                                    Select routing profile
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>g</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-export">Export route</div>
+                                <div class="keyboard-shortcuts-key"><kbd>x</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-share">Share route</div>
+                                <div class="keyboard-shortcuts-key"><kbd>a</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-load-track">
+                                    Load track
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>o</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-load-track-as-route">
+                                    Load track as route
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>Shift</kbd> <kbd>o</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-about">
+                                    Show “About” dialog
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>h</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-sidebar-toggle">
+                                    Toggle sidebar
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>t</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-sidebar-switch-tabs">
+                                    Cycle through tabs in sidebar
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>Shift</kbd> <kbd>t</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-allowed-zone">
+                                    Draw allowed zone
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>i</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-straight-line-toggle">
+                                    Toggle straight line (in draw mode)
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>b</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-straight-line-append">
+                                    Append straight line (in draw mode)
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>Shift</kbd> <kbd>click</kbd></div>
+                            </li>
+                            <li>
+                                <div class="keyboard-shortcuts-desc" data-i18n="help.shortcut-help-dialog">
+                                    Open this help dialog
+                                </div>
+                                <div class="keyboard-shortcuts-key"><kbd>?</kbd></div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-i18n="modal.close" data-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- What's new modal window -->
+        <div
+            class="modal fade"
+            id="whatsnew"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="What's new window"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-lg modal-fullscreen-md-down" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" data-i18n="whatsnew.title">What's new?</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- will be filled automatically -->
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-i18n="modal.close" data-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export modal window -->
+        <div
+            class="modal fade"
+            id="export"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="Export route window"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-fullscreen-md-down" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" data-i18n="export.title">Export route</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form name="export" id="exportForm">
+                            <div class="form-group row">
+                                <label class="col-form-label col-sm-2" data-i18n="export.trackname">Name</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="trackname" />
+                                    <span id="trackname-message" class="validation-warning"></span>
+                                </div>
+                            </div>
+                            <fieldset id="export-format" class="form-group">
+                                <div class="row">
+                                    <legend class="col-form-label col-sm-2" data-i18n="export.format">Format</legend>
+                                    <div class="col-sm-10">
+                                        <div class="form-check">
+                                            <label class="form-check-label">
+                                                <input
+                                                    class="form-check-input"
+                                                    id="format-gpx"
+                                                    type="radio"
+                                                    name="format"
+                                                    value="gpx"
+                                                    checked
+                                                />
+                                                <span data-i18n="export.format_gpx">GPX</span>
+                                                <i class="fa fa-location-arrow format-turns-enabled" hidden></i>
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <label class="form-check-label" for="format-kml">
+                                                <input
+                                                    class="form-check-input"
+                                                    id="format-kml"
+                                                    type="radio"
+                                                    name="format"
+                                                    value="kml"
+                                                />
+                                                <span data-i18n="export.format_kml">KML</span>
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <label class="form-check-label" for="format-geojson">
+                                                <input
+                                                    class="form-check-input"
+                                                    id="format-geojson"
+                                                    type="radio"
+                                                    name="format"
+                                                    value="geojson"
+                                                />
+                                                <span data-i18n="export.format_geojson">GeoJSON</span>
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <label class="form-check-label" for="format-csv">
+                                                <input
+                                                    class="form-check-input"
+                                                    id="format-csv"
+                                                    type="radio"
+                                                    name="format"
+                                                    value="csv"
+                                                />
+                                                <span data-i18n="export.format_csv">CSV</span>
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <label class="form-check-label" for="format-fit">
+                                                <input
+                                                    class="form-check-input"
+                                                    id="format-fit"
+                                                    type="radio"
+                                                    name="format"
+                                                    value="fit"
+                                                />
+                                                <span data-i18n="export.format_fit">FIT</span>
+                                                <i class="fa fa-location-arrow format-turns-enabled" hidden></i>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <fieldset id="export-includes" class="form-group">
+                                <div class="row">
+                                    <legend class="col-form-label col-sm-2" data-i18n="export.include">Include</legend>
+                                    <div class="col-sm-10">
+                                        <div class="form-check">
+                                            <label class="form-check-label">
+                                                <input
+                                                    class="form-check-input"
+                                                    id="include-waypoints"
+                                                    type="checkbox"
+                                                    name="include-waypoints"
+                                                />
+                                                <span data-i18n="export.include_waypoints">Waypoints</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-i18n="modal.close" data-dismiss="modal">
+                            Close
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="serverExport">
+                            <span>
+                                <i class="fa fa-cloud-download"></i>
+                                <i
+                                    hidden
+                                    id="export-download-warning"
+                                    class="fa fa-exclamation-triangle"
+                                    style="font-size: 10px; position: absolute; margin-top: -3px; margin-left: -1px"
+                                ></i>
+                            </span>
+                        </button>
+                        <button type="submit" class="btn btn-primary" form="exportForm" id="submitExport">
+                            <span class="fa fa-download"></span>
+                            <span data-i18n="export.title">Export route</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Share modal window -->
+        <div
+            class="modal fade"
+            id="share-dialog"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="Share route window"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" data-i18n="share.title">Share Route</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p data-i18n="share.introduction">
+                            Share this route using a QR Code or by copying the link to the clipboard. The QR Code opens
+                            the route on your smartphone browser for viewing, changing or exporting.
+                        </p>
+
+                        <div class="d-flex flex-column flex-lg-row">
+                            <div class="mb-3 mb-lg-0 order-1 order-lg-0 mr-lg-5">
+                                <p id="share-qrcode-img" class="mr-4"></p>
+
+                                <p
+                                    class="alert alert-danger hide"
+                                    id="qrcode-msg-too-long"
+                                    data-i18n="qrcode.msg-too-long"
+                                >
+                                    Cannot create QR Code: Route definition is too long. Removing some waypoints may
+                                    help fit all data into the QR Code.
+                                </p>
+                                <p
+                                    class="alert alert-danger hide"
+                                    id="qrcode-msg-unknown-error"
+                                    data-i18n="qrcode.msg-unknown-error"
+                                >
+                                    Cannot create QR Code: An unknown error occurred. See the browser console for
+                                    details. Maybe the route definition is too long. Removing some waypoints may help
+                                    fit all data into the QR Code.
+                                </p>
+                                <div id="qrcode-buttons" class="d-none d-md-block">
+                                    <div class="mt-2"><small>QR Code Size:</small></div>
+                                    <div
+                                        class="btn-group btn-group-xs"
+                                        role="group"
+                                        aria-label="Change size of QR Code"
+                                    >
+                                        <button
+                                            class="btn btn-secondary qrcode-size-button"
+                                            id="qrcode-create-small"
+                                            data-qrcode-size="256"
+                                            data-i18n="qrcode.small"
+                                        >
+                                            Small
+                                        </button>
+                                        <button
+                                            class="btn btn-secondary qrcode-size-button"
+                                            id="qrcode-create-medium"
+                                            data-qrcode-size="384"
+                                            data-i18n="qrcode.medium"
+                                        >
+                                            Medium
+                                        </button>
+                                        <button
+                                            class="btn btn-secondary qrcode-size-button"
+                                            id="qrcode-create-large"
+                                            data-qrcode-size="512"
+                                            data-i18n="qrcode.large"
+                                        >
+                                            Large
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="order-0 order-lg-1 mb-3 mb-lg-0">
+                                <div class="mb-3">
+                                    <button class="share-copy-link btn btn-sm btn-primary">
+                                        <i class="fa fa-copy"></i>
+                                        <span data-i18n="share.copy-link">Copy Link to this Route</span>
+                                    </button>
+                                </div>
+                                <div>
+                                    <a
+                                        href="https://www.facebook.com/sharer/sharer.php?u={url}"
+                                        class="share-service share-service-facebook btn btn-sm btn-facebook mr-2"
+                                        target="_blank"
+                                        data-i18n="[title]share.tooltip-facebook"
+                                        title="Share on Facebook"
+                                        ><i class="fa fa-facebook"></i
+                                    ></a>
+                                    <a
+                                        href="whatsapp://send?text={url}"
+                                        class="share-service share-service-whatsapp btn btn-sm btn-whatsapp mr-2"
+                                        data-i18n="[title]share.tooltip-whatsapp"
+                                        title="Share on WhatsApp"
+                                        target="_blank"
+                                        ><i class="fa fa-whatsapp"></i
+                                    ></a>
+                                    <a
+                                        href="mailto:?subject=Planned Route&body={url}"
+                                        class="share-service share-service-email btn btn-sm btn-email mr-2"
+                                        data-i18n="[title]share.tooltip-email"
+                                        title="Share by email"
+                                        ><i class="fa fa-envelope"></i
+                                    ></a>
+                                    <button
+                                        class="share-service-mastodon btn btn-sm btn-mastodon"
+                                        data-i18n="[title]share.tooltip-mastodon"
+                                        title="Share on Mastodon"
+                                        hidden
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="15"
+                                            height="15"
+                                            fill="currentColor"
+                                            viewBox="0 0 16 16"
+                                        >
+                                            <path
+                                                d="M11.19 12.195c2.016-.24 3.77-1.475 3.99-2.603.348-1.778.32-4.339.32-4.339 0-3.47-2.286-4.488-2.286-4.488C12.062.238 10.083.017 8.027 0h-.05C5.92.017 3.942.238 2.79.765c0 0-2.285 1.017-2.285 4.488l-.002.662c-.004.64-.007 1.35.011 2.091.083 3.394.626 6.74 3.78 7.57 1.454.383 2.703.463 3.709.408 1.823-.1 2.847-.647 2.847-.647l-.06-1.317s-1.303.41-2.767.36c-1.45-.05-2.98-.156-3.215-1.928a3.614 3.614 0 0 1-.033-.496s1.424.346 3.228.428c1.103.05 2.137-.064 3.188-.189zm1.613-2.47H11.13v-4.08c0-.859-.364-1.295-1.091-1.295-.804 0-1.207.517-1.207 1.541v2.233H7.168V5.89c0-1.024-.403-1.541-1.207-1.541-.727 0-1.091.436-1.091 1.296v4.079H3.197V5.522c0-.859.22-1.541.66-2.046.456-.505 1.052-.764 1.793-.764.856 0 1.504.328 1.933.983L8 4.39l.417-.695c.429-.655 1.077-.983 1.934-.983.74 0 1.336.259 1.791.764.442.505.661 1.187.661 2.046v4.203z"
+                                            />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Track to Route modal window -->
+        <div
+            class="modal fade"
+            id="loadedittrack"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="Load Track as route"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-lg modal-fullscreen-md-down" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" data-i18n="trackasroute.title">Load Track as Route</h4>
+
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form name="loadedittrackForm" id="loadedittrackForm">
+                            <div class="form-group row">
+                                <label
+                                    class="col-form-label col-sm-3"
+                                    for="loadedittrackFile"
+                                    data-i18n="trackasroute.file"
+                                    >Trackfile</label
+                                >
+                                <div class="col-sm-9">
+                                    <div class="custom-control custom-file">
+                                        <input
+                                            type="file"
+                                            accept=".gpx,.kml,.geojson,*.*"
+                                            name="loadedittrackFile"
+                                            id="loadedittrackFile"
+                                            class="custom-file-input"
+                                        />
+                                        <label
+                                            for="loadedittrackFile"
+                                            class="custom-file-label"
+                                            data-i18n="[data-browse]trackasroute.browse"
+                                            style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"
+                                        >
+                                        </label
+                                        ><br />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label
+                                    class="col-form-label col-sm-3"
+                                    for="cb_showtracklayer"
+                                    data-i18n="trackasroute.tracklayer"
+                                    >Track Layer</label
+                                >
+                                <div class="col-sm-9">
+                                    <div class="custom-control custom-switch">
+                                        <input
+                                            type="checkbox"
+                                            class="custom-control-input"
+                                            id="cb_showtracklayer"
+                                            checked="checked"
+                                        />
+                                        <label
+                                            class="custom-control-label"
+                                            for="cb_showtracklayer"
+                                            data-i18n="trackasroute.explaintracklayer"
+                                            >(show Track as separate Layer)</label
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label
+                                    class="col-form-label col-sm-3"
+                                    for="cb_showpois"
+                                    data-i18n="trackasroute.showpois"
+                                    >POI's</label
+                                >
+                                <div class="col-sm-9">
+                                    <div class="custom-control custom-switch">
+                                        <input
+                                            type="checkbox"
+                                            class="custom-control-input"
+                                            id="cb_showpois"
+                                            checked="checked"
+                                        />
+                                        <label
+                                            class="custom-control-label"
+                                            for="cb_showpois"
+                                            data-i18n="trackasroute.explainpoi"
+                                            >(show waypoints as POI's)</label
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion" id="manual_accordion">
+                                <div class="row">
+                                    <button
+                                        class="btn btn-link"
+                                        id="bt_manual_collapse"
+                                        autocomplete="off"
+                                        type="button"
+                                        data-toggle="collapse"
+                                        href="#manual_collapse"
+                                        aria-expanded="false"
+                                        aria-controls="manual_collapse"
+                                        data-i18n="trackasroute.tuning"
+                                    >
+                                        Tuning
+                                    </button>
+                                </div>
+                                <div id="manual_collapse" class="collapse" data-toggle="false">
+                                    <div class="form-group row">
+                                        <label
+                                            for="simplify_tolerance"
+                                            class="col-sm-3"
+                                            data-i18n="trackasroute.fuzziness"
+                                            >Fuzziness</label
+                                        >
+                                        <div class="col-sm-9">
+                                            <input
+                                                type="range"
+                                                class="custom-range"
+                                                id="simplify_tolerance"
+                                                min="-500"
+                                                max="500"
+                                                step="any"
+                                                value="0"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                id="msg_busy"
+                                class="row float-right mr-4 invisible text-danger"
+                                data-i18n="trackasroute.pleasewait"
+                            >
+                                Please wait!
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-i18n="modal.close" data-dismiss="modal">
+                            Close
+                        </button>
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                            form="loadedittrackForm"
+                            data-i18n="trackasroute.title"
+                            id="submitLoadEditTrack"
+                        >
+                            Import Track
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Load nogos modal window -->
+        <div
+            class="modal fade"
+            id="loadNogos"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="Load nogos window"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-lg modal-fullscreen-md-down" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" data-i18n="loadNogos.title">Load no-go areas</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form name="loadNogosForm" id="loadNogosForm">
+                            <fieldset>
+                                <legend data-i18n="loadNogos.source">Source</legend>
+                                <div>
+                                    <input type="text" id="nogoJSON" hidden />
+                                    <div class="form-group row">
+                                        <label for="nogoURL" class="col-form-label col-sm-3" data-i18n="loadNogos.url"
+                                            >URL</label
+                                        >
+                                        <div class="col-sm-9">
+                                            <input type="text" name="nogoURL" id="nogoURL" />
+                                        </div>
+                                    </div>
+                                    <p data-i18n="modal.or">or</p>
+                                    <div class="form-group row">
+                                        <label class="col-form-label col-sm-3" for="nogoFile" data-i18n="loadNogos.file"
+                                            >File (.geojson)</label
+                                        >
+                                        <div class="col-sm-9">
+                                            <div class="custom-control custom-file">
+                                                <input
+                                                    type="file"
+                                                    accept=".geojson"
+                                                    name="nogoFile"
+                                                    id="nogoFile"
+                                                    class="custom-file-input"
+                                                />
+                                                <label
+                                                    for="nogoFile"
+                                                    class="custom-file-label"
+                                                    data-i18n="[data-browse]trackasroute.browse"
+                                                    style="
+                                                        white-space: nowrap;
+                                                        overflow: hidden;
+                                                        text-overflow: ellipsis;
+                                                    "
+                                                >
+                                                </label
+                                                ><br />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <fieldset>
+                                <legend data-i18n="loadNogos.defaultProperties">Default properties</legend>
+                                <div class="form-group row">
+                                    <label
+                                        class="col-form-label col-sm-8"
+                                        for="nogoWeight"
+                                        data-i18n="loadNogos.nogoWeight"
+                                        >No-go weight (-1 means impassable):
+                                    </label>
+                                    <div class="col-sm-3">
+                                        <input type="number" name="nogoWeight" id="nogoWeight" value="-1" min="-1" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label
+                                        class="col-form-label col-sm-8"
+                                        for="nogoRadius"
+                                        data-i18n="loadNogos.nogoRadius"
+                                        >No-go radius for points (in meters):
+                                    </label>
+                                    <div class="col-sm-3">
+                                        <input type="number" name="nogoRadius" id="nogoRadius" value="20" min="0" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label
+                                        class="col-form-label col-sm-8"
+                                        for="nogoBuffer"
+                                        data-i18n="loadNogos.nogoBuffer"
+                                        >Buffer no-go areas (in meters):
+                                    </label>
+                                    <div class="col-sm-3">
+                                        <input type="number" name="nogoBuffer" id="nogoBuffer" value="0" min="0" />
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <p id="nogoError" class="invalid-feedback" style="display: none"></p>
+
+                        <button type="button" class="btn btn-secondary" data-i18n="modal.close" data-dismiss="modal">
+                            Close
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                            form="loadNogosForm"
+                            data-i18n="loadNogos.load"
+                            id="submitNogos"
+                        >
+                            Load
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="content" class="flexcolumn flexgrow">
+            <div id="sidebarTabs" class="leaflet-sidebar-tabs collapsed">
+                <ul role="tablist">
+                    <li>
+                        <a
+                            href="#tab_layers_control"
+                            role="tab"
+                            data-i18n="[title]sidebar.tab-tooltip"
+                            data-i18n-options='{
+                                "action": "$t(sidebar.layers.tooltip)",
+                                "toggleKey": "T",
+                                "switchKey": "$t(keyboard.shift)+T"
+                            }'
+                            title="Select layers"
+                        >
+                            <!--
+                https://github.com/feathericons/feather/blob/0dc2bf5c9d01759e47485d9498aefc02cac1d845/icons/layers.svg
+                MIT License: https://github.com/feathericons/feather/blob/master/LICENSE
+                modifications: line gap -0.5, stroke-width +0.2
+                -->
+                            <svg
+                                class="fa"
+                                width="1em"
+                                height="1em"
+                                viewbox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <polygon style="fill: currentColor" points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                <polyline points="2 11.5 12 16.5 22 11.5"></polyline>
+                                <polyline points="2 16 12 21 22 16"></polyline>
+                            </svg>
+                        </a>
+                    </li>
+                    <li hidden>
+                        <a
+                            href="#tab_itinerary"
+                            role="tab"
+                            data-i18n="[title]sidebar.tab-tooltip"
+                            data-i18n-options='{
+                                "action": "$t(sidebar.itinerary.tooltip)",
+                                "toggleKey": "T",
+                                "switchKey": "$t(keyboard.shift)+T"
+                            }'
+                            title="Show Itinerary"
+                            ><i class="fa fa-map-signs"></i
+                        ></a>
+                    </li>
+                    <li>
+                        <a
+                            href="#tab_profile"
+                            role="tab"
+                            data-i18n="[title]sidebar.tab-tooltip"
+                            data-i18n-options='{
+                                "action": "$t(sidebar.customize-profile.tooltip)",
+                                "toggleKey": "T",
+                                "switchKey": "$t(keyboard.shift)+T"
+                            }'
+                            title="Customize profile"
+                            ><i class="fa fa-wrench"></i
+                        ></a>
+                    </li>
+                    <li>
+                        <a
+                            href="#tab_data"
+                            role="tab"
+                            data-i18n="[title]sidebar.tab-tooltip"
+                            data-i18n-options='{
+                                "action": "$t(sidebar.data.tooltip)",
+                                "toggleKey": "T",
+                                "switchKey": "$t(keyboard.shift)+T"
+                            }'
+                            title="Show detailed route data table"
+                            ><i class="fa fa-table"></i
+                        ></a>
+                    </li>
+                    <li>
+                        <a
+                            href="#tab_analysis"
+                            role="tab"
+                            data-i18n="[title]sidebar.tab-tooltip"
+                            data-i18n-options='{
+                                "action": "$t(sidebar.analysis.tooltip)",
+                                "toggleKey": "T",
+                                "switchKey": "$t(keyboard.shift)+T"
+                            }'
+                            title="Analyse route"
+                            ><i class="fa fa-pie-chart"></i
+                        ></a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="leaflet-sidebar-flex-row flexgrow">
+                <div id="map" class="leaflet-sidebar-map">
+                    <div id="notification_jar">
+                        <div id="message"></div>
+                        <div id="whats_new_message"></div>
+                        <div id="overpass_loading_indicator"></div>
+                    </div>
+                    <div id="preview" hidden data-i18n="map.preview">Preview</div>
+                </div>
+                <div id="sidebar" class="leaflet-sidebar collapsed">
+                    <div class="leaflet-sidebar-content">
+                        <div class="leaflet-sidebar-pane" id="tab_layers_control">
+                            <h1 class="leaflet-sidebar-header">
+                                <span class="leaflet-sidebar-close"><i class="fa fa-caret-right"></i></span
+                                ><span class="d-none d-md-block leaflet-sidebar-expand"
+                                    ><i class="fa fa-expand"></i></span
+                                ><span data-i18n="sidebar.layers.title">Layers</span>
+                            </h1>
+                            <div id="layers-control-wrapper"></div>
+                            <div id="leaflet-control-layers-overlays-opacity-slider">
+                                <div class="leaflet-control-layers-separator"></div>
+                                <label data-i18n="sidebar.layers.overlay-opacity">Overlay transparency</label>
+                            </div>
+                            <div class="leaflet-control-layers-separator"></div>
+                            <div id="layers-button-group">
+                                <div hidden id="tree-button-group">
+                                    <button
+                                        type="button"
+                                        id="expand_tree_button"
+                                        class="btn btn-light btn-sm"
+                                        data-i18n="[title]sidebar.layers.expand"
+                                        title="Expand all"
+                                    >
+                                        <span class="fa fa-plus-square-o"></span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        id="collapse_tree_button"
+                                        class="btn btn-light btn-sm"
+                                        data-i18n="[title]sidebar.layers.collapse"
+                                        title="Collapse all"
+                                    >
+                                        <span class="fa fa-minus-square-o"></span>
+                                    </button>
+                                </div>
+                                <!-- empty dummy to keep following buttons right-aligned when previous hidden -->
+                                <div></div>
+                                <div>
+                                    <button
+                                        type="button"
+                                        id="optional_layers_button"
+                                        class="btn btn-light btn-sm"
+                                        data-i18n="[title]sidebar.layers.optional"
+                                        title="Add or remove optional layers"
+                                    >
+                                        <span class="fa fa-cogs"></span>
+                                        <span data-i18n="sidebar.layers.optional-layers">More</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        id="custom_layers_button"
+                                        class="btn btn-light btn-sm"
+                                        data-i18n="[title]sidebar.layers.customize"
+                                        title="Add or remove custom layers"
+                                    >
+                                        <span class="fa fa-plus-square"></span>
+                                        <span data-i18n="sidebar.layers.custom-layers">Custom layers</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div hidden id="optional-layers">
+                                <div class="help-block" data-i18n="sidebar.layers.optional"></div>
+                                <div id="optional-layers-tree"></div>
+                            </div>
+                        </div>
+
+                        <div class="leaflet-sidebar-pane" id="tab_profile">
+                            <h1 class="leaflet-sidebar-header">
+                                <span class="leaflet-sidebar-close"><i class="fa fa-caret-right"></i></span
+                                ><span class="d-none d-md-block leaflet-sidebar-expand"
+                                    ><i class="fa fa-expand"></i></span
+                                ><span data-i18n="sidebar.customize-profile.title">Customize profile</span>
+                            </h1>
+                            <form class="flexcolumn flexgrow">
+                                <ul class="nav nav-tabs" id="profileEditorTabs" role="tablist">
+                                    <li class="nav-item">
+                                        <a
+                                            class="nav-link active"
+                                            id="params-tab"
+                                            data-toggle="tab"
+                                            href="#profile_params_container"
+                                            role="tab"
+                                            aria-controls="profile_params_container"
+                                            aria-selected="true"
+                                            data-i18n="sidebar.profile.options"
+                                            >Options</a
+                                        >
+                                    </li>
+                                    <li class="nav-item">
+                                        <a
+                                            class="nav-link"
+                                            id="profile-editor-tab"
+                                            data-toggle="tab"
+                                            href="#profile_editor"
+                                            role="tab"
+                                            aria-controls="profile_editor"
+                                            aria-selected="false"
+                                            data-i18n="sidebar.profile.profile"
+                                            >Profile</a
+                                        >
+                                    </li>
+                                    <span id="profile-pinned" hidden><i class="fa fa-thumb-tack"></i></span>
+                                </ul>
+                                <div class="tab-content flexcolumn flexgrow" id="profileEditorTabsContent">
+                                    <div
+                                        id="profile_params_container"
+                                        class="flexcolumn flexgrow tab-pane show active"
+                                        role="tabpanel"
+                                        aria-labelledby="params-tab"
+                                    >
+                                        <div id="profile_params"></div>
+                                        <div class="form-group pt-1">
+                                            <button id="save" type="button" class="btn btn-primary btn-sm">
+                                                <span class="fa fa-cloud-upload"></span>
+                                                <span data-i18n="sidebar.profile.apply">Apply</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div
+                                        id="profile_editor"
+                                        class="flexcolumn flexgrow tab-pane"
+                                        role="tabpanel"
+                                        aria-labelledby="profile-editor-tab"
+                                    >
+                                        <textarea
+                                            class="form-control flexgrow"
+                                            id="profile_upload"
+                                            spellcheck="false"
+                                            wrap="off"
+                                            data-i18n="[placeholder]sidebar.profile.placeholder"
+                                            placeholder="Write your custom profile here."
+                                        ></textarea>
+                                        <div id="profile_message"></div>
+                                        <div class="form-group pt-1">
+                                            <button id="upload" type="button" class="btn btn-primary btn-sm">
+                                                <span class="fa fa-cloud-upload"></span>
+                                                <span data-i18n="sidebar.profile.apply">Apply</span>
+                                            </button>
+                                            <button id="clear" type="button" class="btn btn-secondary btn-sm">
+                                                <span class="fa fa-eraser"></span>
+                                                <span data-i18n="sidebar.profile.clear">Clear</span>
+                                            </button>
+                                            <a
+                                                href="https://brouter.de/brouter/costfunctions.html"
+                                                target="_blank"
+                                                class="btn btn-info btn-sm pull-right"
+                                                ><span class="fa fa-question"></span>
+                                                <span data-i18n="sidebar.profile.help">Help</span></a
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="leaflet-sidebar-pane" id="tab_data">
+                            <h1 class="leaflet-sidebar-header">
+                                <span class="leaflet-sidebar-close"><i class="fa fa-caret-right"></i></span>
+                                <span class="d-none d-md-block leaflet-sidebar-expand"
+                                    ><i class="fa fa-expand"></i
+                                ></span>
+                                <span
+                                    id="data-sync-map"
+                                    class="sync-map active"
+                                    data-i18n="[title]sidebar.data.sync-map"
+                                    title="Synchronize map"
+                                    ><i class="fa fa-exchange"></i
+                                ></span>
+                                <span data-i18n="sidebar.data.title">Data</span>
+                            </h1>
+                            <table id="datatable" class="mini cell-border hover stripe"></table>
+                        </div>
+
+                        <div class="leaflet-sidebar-pane" id="tab_itinerary">
+                            <h1 class="leaflet-sidebar-header">
+                                <span data-i18n="sidebar.itinerary.title">Itinerary</span
+                                ><span class="leaflet-sidebar-close"><i class="fa fa-caret-right"></i></span
+                                ><span class="d-none d-md-block leaflet-sidebar-expand"
+                                    ><i class="fa fa-expand"></i
+                                ></span>
+                            </h1>
+                            <div id="itinerary" class="flexcolumn flexgrow"></div>
+                        </div>
+
+                        <div class="leaflet-sidebar-pane" id="tab_analysis">
+                            <h1 class="leaflet-sidebar-header">
+                                <span data-i18n="sidebar.analysis.title">Analysis</span>
+                                <span class="leaflet-sidebar-close"><i class="fa fa-caret-right"></i></span>
+                            </h1>
+                            <div id="track_statistics" class="flexcolumn flexgrow"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="collapse" id="elevation-chart">
+            <span id="no-elevation-data" data-i18n="footer.no-elevation-data" style="display: none"
+                >No elevation data available for this route.</span
+            >
+        </div>
+
+        <footer class="flexrow">
+            <div id="stats-info" class="flexgrow">
+                <div>
+                    <span class="fa fa-info-circle"></span>
+                    <span data-i18n="footer.stats-info">Start drawing a route to get stats.</span>
+                </div>
+            </div>
+            <div id="stats-container" class="flexrow flexgrow">
+                <ul id="stats">
+                    <li id="beeline-warning" hidden>
+                        <div class="text-muted small d-none d-md-block">&#8239;</div>
+                        <p class="stats-label">
+                            <abbr
+                                class="fa fa-exclamation-triangle"
+                                data-i18n="[title]footer.beeline-warning"
+                                title="Warning: no data for straight lines, values interpolated"
+                            ></abbr>
+                        </p>
+                    </li>
+                    <li>
+                        <div class="text-muted small d-none d-md-block" data-i18n="footer.distance">Distance</div>
+                        <p class="stats-label">
+                            <span id="distance">-</span>&#8239;<abbr
+                                data-i18n="[title]footer.mile;footer.mile-abbrev"
+                                title="miles"
+                                >mi</abbr
+                            >
+                        </p>
+                    </li>
+                    <li>
+                        <div class="text-muted small d-none d-md-block" data-i18n="footer.travel-time">Travel time</div>
+                        <p class="stats-label">
+                            <span id="totaltime">-</span>
+                        </p>
+                    </li>
+                    <li>
+                        <div class="text-muted small d-none d-md-block">
+                            <span data-i18n="footer.ascend">Ascend</span>&#8239;|&#8239;<span
+                                data-i18n="footer.plain-ascend"
+                                >Plain ascend</span
+                            >
+                        </div>
+                        <p class="stats-label">
+                            <span id="ascend">-</span><span class="d-none d-md-inline">&#8239;</span
+                            ><abbr
+                                class="d-none d-md-inline"
+                                data-i18n="[title]footer.feet;footer.feet-abbrev"
+                                title="feet"
+                                >ft</abbr
+                            >&#8239;|&#8239;<span id="plainascend">-</span>&#8239;<abbr
+                                data-i18n="[title]footer.feet;footer.feet-abbrev"
+                                title="feet"
+                                >ft</abbr
+                            >
+                        </p>
+                    </li>
+                    <li>
+                        <div class="text-muted small d-none d-md-block">
+                            <span>Curvature</span>
+                        </div>
+                        <p class="stats-label">
+                            <span id="curvature">-</span>
+                        </p>
+                    </li>
+                </ul>
+            </div>
+
+            <button
+                class="btn btn-outline-secondary btn-sm"
+                type="button"
+                data-toggle="collapse"
+                data-target="#elevation-chart"
+                aria-controls="elevation-chart"
+                id="elevation-btn"
+                aria-expanded="false"
+                aria-label="Toggle elevation chart"
+                data-i18n="[title]keyboard.generic-shortcut"
+                data-i18n-options='{ "action": "$t(footer.elevation-chart)", "key": "E" }'
+                title="Toggle elevation chart"
+            >
+                <span class="fa fa-area-chart"></span>
+            </button>
+        </footer>
+
+        <div id="mobile-route-summary" class="mobile-route-pill" aria-live="polite" hidden></div>
+
+        <script>
+            // global package prefix for BRouter web application
+            BR = {};
+            BR.version = '0.18.1';
+
+            console.log(
+                '\r\n###\r\n###  MCRouter-web\r\n###\r\n###  Local motorcycle routing build for North Texas twisty roads,\r\n###  powered by the BRouter routing engine.\r\n###\r\n'
+            );
+        </script>
+
+        <script src="dist/core-js-bundle.min.js"></script>
+        <script src="dist/regenerator-runtime.js"></script>
+        <!-- <script src="dist/url-search-params.js"></script> -->
+        <script src="config.js"></script>
+        <script src="keys.js"></script>
+        <script src="dist/changelog.js"></script>
+        <script src="dist/layers.js"></script>
+        <script src="dist/layersConf.js"></script>
+        <script src="dist/turf.min.js"></script>
+
+        <!-- "gulp inject" for debugging -->
+        <!-- inject:js -->
+        <script src="dist/brouter-web.js"></script>
+        <!-- endinject -->
+
+        <!-- PWA service worker (relative path for GitHub Pages subpaths) -->
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function () {
+                    navigator.serviceWorker.register('./sw.js').catch(function (err) {
+                        console.warn('Service worker registration failed:', err);
+                    });
+                });
+            }
+        </script>
+
+        <!-- North Texas route collection overlay (generated by map_downloads_gpx.mjs) -->
+        <script src="ntx-routes-layer.js"></script>
+
+        <!-- Address-to-address routing form -->
+        <script src="address-routing.js"></script>
+    </body>
+</html>
