@@ -167,25 +167,28 @@ L.BRouter = L.Class.extend({
             xhr.open('GET', url, true);
             xhr.onload = L.bind(function () {
                 // brouter.de occasionally kills long requests with a watchdog;
-                // retry once after a short pause before surfacing the error
+                // retry a few times with backoff before surfacing the error
                 if (
-                    attempt === 0 &&
+                    attempt < 3 &&
                     xhr.status === 400 &&
                     xhr.responseText &&
                     xhr.responseText.indexOf('watchdog') !== -1
                 ) {
-                    setTimeout(L.bind(doRequest, this, 1), 2000);
+                    setTimeout(L.bind(doRequest, this, attempt + 1), 1500 * (attempt + 1));
                     return;
                 }
                 this._handleRouteResponse(xhr, finish);
             }, this);
             xhr.onerror = L.bind(
-                function (xhr, cb) {
-                    cb(BR.Util.getError(xhr));
+                function (xhr) {
+                    if (attempt < 3) {
+                        setTimeout(L.bind(doRequest, this, attempt + 1), 1500 * (attempt + 1));
+                        return;
+                    }
+                    finish(BR.Util.getError(xhr));
                 },
                 this,
-                xhr,
-                finish
+                xhr
             );
             xhr.send();
         }, this);

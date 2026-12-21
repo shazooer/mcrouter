@@ -1,4 +1,4 @@
-const CACHE = 'mc-router-web-v1';
+const CACHE = 'mc-router-web-v2';
 const CORE = [
   './',
   './index.html',
